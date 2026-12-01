@@ -39,7 +39,11 @@ try {
   const nodeLicense = process.env.NODE_LICENSE_FILE || path.resolve(path.dirname(executable), '../LICENSE');
   fs.copyFileSync(nodeLicense, path.join(output, 'LICENSE-node'));
   const archive = 'unica-envseal-' + require('../package.json').version + '-' + target + '.tar.gz';
-  execFileSync('tar', ['-czf', path.join(dist, archive), '-C', output, 'unica-envseal', 'LICENSE-dotenvx', 'NOTICE-dotenvx.md', 'LICENSE-node']);
+  // USTAR không lưu xattr; tắt AppleDouble để macOS không thêm các file ._ vào gói.
+  execFileSync('tar', [
+    '--format=ustar', '-czf', path.join(dist, archive), '-C', output,
+    'unica-envseal', 'LICENSE-dotenvx', 'NOTICE-dotenvx.md', 'LICENSE-node',
+  ], { env: { ...process.env, COPYFILE_DISABLE: '1' } });
   const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dist, archive))).digest('hex');
   fs.writeFileSync(path.join(dist, archive + '.sha256'), hash + '  ' + archive + '\n');
   console.log(archive);
