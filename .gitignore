@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tgz
+.env
+.env.*
+*.keys
+*.pem
+*.envseal.lock
+*.envseal-tmp-*
+.DS_Store

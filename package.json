@@ -1,0 +1,17 @@
+{
+  "name": "unica-envseal",
+  "version": "0.1.0",
+  "description": "Quản lý secret trong file env cho từng dự án Unica",
+  "private": true,
+  "license": "UNLICENSED",
+  "bin": { "unica-envseal": "bin/unica-envseal.cjs" },
+  "files": ["bin", "src", "examples", "laravel", "composer.json", "README.md"],
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "test": "node --test tests/cli.test.cjs",
+    "build": "node scripts/build.cjs"
+  },
+  "dependencies": { "@dotenvx/primitives": "3.3.1" },
+  "bundleDependencies": ["@dotenvx/primitives"],
+  "devDependencies": { "esbuild": "0.25.12" }
+}

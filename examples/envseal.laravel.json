@@ -1,0 +1,12 @@
+{
+  "secrets": ["DB_PASSWORD", "JWT_PRIVATE_KEY"],
+  "laravel": {
+    "DB_PASSWORD": [
+      "database.connections.mariadb.password",
+      "database.connections.mysql.password",
+      "database.connections.pgsql.password",
+      "database.connections.sqlsrv.password"
+    ],
+    "JWT_PRIVATE_KEY": ["jwt.keys.private"]
+  }
+}
