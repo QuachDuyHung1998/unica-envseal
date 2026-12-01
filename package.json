@@ -2,10 +2,13 @@
   "name": "unica-envseal",
   "version": "0.1.0",
   "description": "Quản lý secret trong file env cho từng dự án Unica",
-  "private": true,
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "license": "UNLICENSED",
   "bin": { "unica-envseal": "bin/unica-envseal.cjs" },
-  "files": ["bin", "src", "examples", "laravel", "composer.json", "README.md"],
+  "files": ["bin/unica-envseal.cjs", "src/secrets.cjs", "examples/envseal.json", "README.md"],
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "test": "node --test tests/cli.test.cjs",

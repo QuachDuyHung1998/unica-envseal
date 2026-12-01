@@ -1,21 +1,39 @@
 # Unica EnvSeal
 
-Unica EnvSeal mã hóa password và private key trong file env. Mỗi dự án và môi trường giữ khóa riêng. Repo này cung cấp CLI và bộ tích hợp Laravel 13. CLI dùng thư viện chính thức [dotenvx primitives](https://github.com/dotenvx/primitives) và đọc được giá trị có định dạng `encrypted:` của dotenvx.
+Unica EnvSeal mã hóa password và private key trong file env. Mỗi dự án và môi trường giữ khóa riêng. CLI dùng thư viện chính thức [dotenvx primitives](https://github.com/dotenvx/primitives) và đọc được giá trị có định dạng `encrypted:` của dotenvx.
 
-## Làm thử trên Mac trong 5 phút
+## Cài CLI từ npm
+
+Trên macOS hoặc Linux có Node.js 24 trở lên, để dùng CLI trong một dự án, chạy ở thư mục có `package.json`:
+
+```sh
+npm install --save-exact unica-envseal@0.1.0
+npx unica-envseal --version
+```
+
+Khi dùng trong `scripts` của npm, gọi trực tiếp `unica-envseal`. Ví dụ lệnh khởi động NestJS là `unica-envseal run -- node dist/main.js`.
+
+## Làm thử trong 5 phút
 
 Ví dụ này dùng password giả để bạn xem hai việc diễn ra ở hai thời điểm khác nhau. Bạn chạy `encrypt` khi thêm hoặc đổi password. Mỗi lần ứng dụng khởi động, `run` đọc file đã mã hóa, dùng khóa của môi trường đó để mở và truyền password vào tiến trình ứng dụng.
 
-### 1. Mở Terminal tại thư mục `unica-envseal`
+### 1. Chuẩn bị lệnh dùng trong Terminal
 
-Trong VS Code, nhấp chuột phải vào thư mục **unica-envseal** và chọn **Open in Integrated Terminal**. Trên máy Mac Apple Silicon đã có bản build trong `dist/`, chạy:
+Để chạy bài thử xuyên suốt nhiều thư mục, dùng bản cài toàn máy của CLI:
+
+```sh
+npm install --global unica-envseal@0.1.0
+unica-envseal --version
+```
+
+Kết quả mong đợi là `0.1.0`. Nếu bạn đang dùng checkout của dự án trên Mac Apple Silicon và đã build binary, bạn cũng có thể mở Terminal tại thư mục `unica-envseal` rồi chạy:
 
 ```sh
 export PATH="$PWD/dist/darwin-arm64:$PATH"
 unica-envseal --version
 ```
 
-Kết quả mong đợi là `0.1.0`. Giữ nguyên tab Terminal này cho các bước tiếp theo.
+Giữ nguyên tab Terminal này cho các bước tiếp theo.
 
 ### 2. Tạo một dự án giả có một password
 
@@ -101,14 +119,13 @@ Kết quả mong đợi là `OK: 2 secret đã mã hóa và giải mã được.
 ### Từ ví dụ sang dự án thật
 
 - **Làm một lần cho mỗi dự án và môi trường.** Cài CLI trên máy chạy ứng dụng. Đặt `envseal.json` ở thư mục gốc của repo ứng dụng. Chọn đúng file env của môi trường và tạo khóa riêng tại đó. Cấu hình lệnh khởi động dịch vụ đi qua `unica-envseal run`.
-- **Với Acabiz staging**, có thể bắt đầu chỉ với `DB_PASSWORD`. Trong manifest mẫu, giữ `DB_PASSWORD` và các đường dẫn database tương ứng ở cả hai phần `secrets` và `laravel`. Cài Composer adapter và đăng ký trong `bootstrap/app.php` trước khi tạo lại `config:cache`. Các lệnh cụ thể cùng cấu hình PHP-FPM nằm trong phần Laravel bên dưới. [Manifest mẫu](examples/envseal.laravel.json)
 - **Khi đổi password**, cập nhật password tại dịch vụ đích và thay giá trị biến tương ứng trong file env theo quy trình deploy của dự án. Chạy lại `encrypt`, `check`, rồi khởi động lại tiến trình sử dụng nó. Với Laravel, nhớ cả PHP-FPM và queue worker. Các dự án khác tiếp tục dùng khóa riêng của chúng.
 
 Nếu server dùng file `.env`, bỏ tùy chọn `-f` hoặc dùng `-f .env`. Tùy chọn này chọn file cho EnvSeal. Các biến thông thường như `DB_HOST` vẫn do ứng dụng hoặc hạ tầng nạp theo cách đang dùng.
 
 ## Cài CLI trên máy chạy ứng dụng
 
-**Máy chủ PHP hoặc Node.js** dùng gói thực thi phù hợp trong `dist/`. Ví dụ với Linux x86-64 dùng glibc, đặt file nén và checksum từ bản phát hành đã duyệt trong cùng thư mục rồi chạy:
+**Máy chủ PHP hoặc Node.js** có thể dùng gói thực thi trong `dist/` nếu đội vận hành đã build hoặc cung cấp bản này. Ví dụ với Linux x86-64 dùng glibc, đặt file nén và checksum từ bản phát hành đã duyệt trong cùng thư mục rồi chạy:
 
 ```sh
 shasum -a 256 -c unica-envseal-0.1.0-linux-x64.tar.gz.sha256
@@ -150,7 +167,7 @@ Lần đầu, CLI ghi khóa công khai vào `.env.staging` và tạo `.env.stagi
 Các tùy chọn chung là `-f/--file` (mặc định `.env`), `--config` (mặc định `envseal.json`) và `--keys-file` (mặc định tên file env kèm `.keys`). Ví dụ:
 
 ```sh
-unica-envseal check -f .env.production --keys-file /run/secrets/acabiz-envseal.keys
+unica-envseal check -f .env.production --keys-file /run/secrets/app-envseal.keys
 ```
 
 Hạ tầng cũng có thể cấp khóa bằng biến `DOTENV_PRIVATE_KEY` cho `.env` hoặc `DOTENV_PRIVATE_KEY_PRODUCTION` cho `.env.production`. Khóa được cấp qua môi trường có ưu tiên cao hơn file khóa. CLI loại các biến khóa giải mã dotenvx khỏi môi trường truyền cho ứng dụng. Tài khoản có quyền đọc file khóa trên máy vẫn có thể sử dụng khóa đó.
@@ -162,37 +179,9 @@ Hạ tầng cũng có thể cấp khóa bằng biến `DOTENV_PRIVATE_KEY` cho `
 | NestJS | Bọc lệnh chạy ứng dụng bằng `unica-envseal run -- node dist/main.js`. Service đọc giá trị bằng `ConfigService.getOrThrow('DB_PASSWORD')`. |
 | Nuxt chạy Nitro | Khai báo `runtimeConfig: { jwtPrivateKey: '' }`, thêm `NUXT_JWT_PRIVATE_KEY` vào manifest. Bọc `node .output/server/index.mjs`. Đọc `useRuntimeConfig(event).jwtPrivateKey` trong `server/`. |
 | Next.js chạy Node | Bọc `npm run start` hoặc `node .next/standalone/server.js`. Đọc `process.env.JWT_PRIVATE_KEY` ở Route Handler hoặc module server-only khi xử lý request. |
-| Laravel 13 | Cài adapter bên dưới và bọc tiến trình PHP-FPM, các lệnh Artisan, worker, Horizon và scheduler dùng secret. |
+| Laravel 13 | Cài thêm adapter Composer từ repo nội bộ trước khi dùng `config:cache`. Xem `docs/laravel.md` trong checkout để cấu hình PHP-FPM, Artisan, worker và scheduler. |
 
 EnvSeal từ chối tên secret bắt đầu bằng `NUXT_PUBLIC_` hoặc `NEXT_PUBLIC_`. Khi build Nuxt/Next, chỉ cung cấp những giá trị public cần cho frontend. Với site tĩnh, chuyển thao tác cần private key về API. Với hosting serverless quản lý entrypoint, dùng kho secret runtime của nền tảng. [Nuxt Runtime Config](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) · [Next.js Environment Variables](https://nextjs.org/docs/app/guides/environment-variables)
-
-### Laravel và config cache
-
-1. Cài Composer package từ checkout nội bộ. Ví dụ khi repo ứng dụng nằm cùng cấp với `unica-envseal`:
-
-    ```sh
-    composer config repositories.unica-envseal path ../unica-envseal
-    composer require 'unica/envseal-laravel:@dev'
-    ```
-
-    Với nhiều server, dùng cùng package từ VCS nội bộ sau khi repo có remote và tag. Đóng gói `vendor/` theo luồng deploy của dự án.
-
-2. Thêm phần `laravel` vào manifest. Ánh xạ mỗi secret đến **tất cả** đường dẫn config có sử dụng nó, kể cả các connection dùng chung password. Dùng danh sách rỗng cho secret chỉ đọc ngoài config. [Manifest mẫu cho Acabiz](examples/envseal.laravel.json)
-
-3. Đăng ký sau khi tạo application, trước khi trả về trong `bootstrap/app.php`:
-
-    ```php
-    \Unica\EnvSeal\Laravel\EnvSeal::register($app);
-    return $app;
-    ```
-
-    Với skeleton dùng `Application::configure(...)->create()`, gán kết quả cho `$app` trước khi gọi `register`. Nếu chọn manifest khác, truyền đường dẫn tương đối với thư mục gốc ứng dụng vào tham số thứ hai và dùng cùng file với `--config` của CLI.
-
-4. Tạo config cache trong **release staging mới** bằng `unica-envseal run -f .env.staging -- php artisan config:cache`. Adapter chỉ ghi `null` vào các vị trí nhạy cảm. Sau khi Laravel nạp config, adapter gán lại giá trị từ môi trường của tiến trình, trước khi các provider khởi tạo. Lệnh từ chối ghi cache nếu cấu hình còn chứa chuỗi secret ở vị trí khác. Với secret rất ngắn, một chuỗi trùng ở cấu hình thông thường cũng có thể khiến kiểm tra này dừng.
-
-5. Bọc tiến trình master PHP-FPM bằng CLI. Trong pool PHP-FPM, khai báo `env[DB_PASSWORD] = $DB_PASSWORD` và tương tự cho từng secret để worker nhận được biến. Chạy cả một request và một queue job trên staging. Khi đổi secret, nạp lại FPM và khởi động lại worker dài hạn.
-
-Đăng ký adapter và xóa cache cũ trong cùng lần chuyển đổi. Laravel nguyên bản có thể ghi thông tin trong config ra `bootstrap/cache/config.php`. Ánh xạ áp dụng cho password/PEM dạng chuỗi trực tiếp. Với cấu hình tự biến đổi secret hoặc chứa credential khác trong DSN, cần khai báo và kiểm tra các nguồn đó trước khi chia sẻ file hoặc cache.
 
 ## Sao lưu và phục hồi
 
