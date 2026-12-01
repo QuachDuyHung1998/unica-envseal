@@ -1,8 +1,9 @@
 {
-  "name": "unica/envseal-laravel",
+  "name": "hungqd/envseal-laravel",
   "description": "Tích hợp Unica EnvSeal với config cache của Laravel 13",
   "type": "library",
   "license": "proprietary",
   "require": { "php": "^8.3", "laravel/framework": "^13.0" },
+  "bin": ["laravel/bin/unica-envseal"],
   "autoload": { "psr-4": { "Unica\\EnvSeal\\Laravel\\": "laravel/src/" } }
 }

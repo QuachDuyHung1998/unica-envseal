@@ -1,0 +1,50 @@
+#!/bin/sh
+set -eu
+
+fail() { echo "unica-envseal: $*" >&2; exit 1; }
+
+case "$(uname -s)/$(uname -m)" in
+    Linux/x86_64) target=linux-x64 ;;
+    Linux/aarch64|Linux/arm64) target=linux-arm64 ;;
+    Darwin/arm64) target=darwin-arm64 ;;
+    *) fail "CLI hỗ trợ Linux glibc x64/arm64 và macOS arm64." ;;
+esac
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cache_base=${XDG_CACHE_HOME:-${HOME:+$HOME/.cache}}
+case "$cache_base" in
+    /*) ;;
+    *) fail "Đặt XDG_CACHE_HOME thành thư mục cache riêng có đường dẫn tuyệt đối." ;;
+esac
+cache="$cache_base/unica-envseal"
+(umask 077 && mkdir -p "$cache")
+[ ! -L "$cache" ] && [ -d "$cache" ] || fail "Cache phải là thư mục riêng của tài khoản chạy CLI."
+case "$target" in
+    darwin-*) owner_mode=$(stat -f '%u:%Lp' "$cache") ;;
+    *) owner_mode=$(stat -c '%u:%a' "$cache") ;;
+esac
+[ "$owner_mode" = "$(id -u):700" ] || fail "Thư mục $cache cần thuộc tài khoản chạy CLI và có quyền 0700."
+version=0.1.0
+archive="$root/dist/unica-envseal-$version-$target.tar.gz"
+[ -r "$archive.sha256" ] || fail "Thiếu checksum cho $target."
+read -r digest filename < "$archive.sha256"
+[ "${archive##*/}" = "$filename" ] || fail "Checksum không khớp tên archive."
+case "$digest" in
+    ''|*[!0123456789abcdef]*) fail "Checksum SHA-256 không hợp lệ." ;;
+esac
+[ "${#digest}" -eq 64 ] || fail "Checksum SHA-256 không hợp lệ."
+binary="$cache/$target-$digest"
+if [ ! -x "$binary" ]; then
+    (
+        umask 077
+        actual=$(php -r 'echo hash_file("sha256", $argv[1]);' "$archive")
+        [ "$digest" = "$actual" ] || fail "Archive sai checksum SHA-256."
+        tmp=$(mktemp "$cache/.unica-envseal.XXXXXXXX")
+        trap 'rm -f "$tmp"' EXIT
+        trap 'exit 1' HUP INT TERM
+        tar -xzOf "$archive" unica-envseal > "$tmp"
+        chmod 700 "$tmp"
+        mv -f "$tmp" "$binary"
+    )
+fi
+exec "$binary" "$@"

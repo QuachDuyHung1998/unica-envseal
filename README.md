@@ -179,7 +179,7 @@ Hạ tầng cũng có thể cấp khóa bằng biến `DOTENV_PRIVATE_KEY` cho `
 | NestJS | Bọc lệnh chạy ứng dụng bằng `unica-envseal run -- node dist/main.js`. Service đọc giá trị bằng `ConfigService.getOrThrow('DB_PASSWORD')`. |
 | Nuxt chạy Nitro | Khai báo `runtimeConfig: { jwtPrivateKey: '' }`, thêm `NUXT_JWT_PRIVATE_KEY` vào manifest. Bọc `node .output/server/index.mjs`. Đọc `useRuntimeConfig(event).jwtPrivateKey` trong `server/`. |
 | Next.js chạy Node | Bọc `npm run start` hoặc `node .next/standalone/server.js`. Đọc `process.env.JWT_PRIVATE_KEY` ở Route Handler hoặc module server-only khi xử lý request. |
-| Laravel 13 | Cài thêm adapter Composer từ repo nội bộ trước khi dùng `config:cache`. Xem `docs/laravel.md` trong checkout để cấu hình PHP-FPM, Artisan, worker và scheduler. |
+| Laravel 13 | Cài `composer require hungqd/envseal-laravel` để có adapter và CLI `vendor/bin/unica-envseal`. [Hướng dẫn Laravel](https://github.com/QuachDuyHung1998/envseal-laravel#readme). |
 
 EnvSeal từ chối tên secret bắt đầu bằng `NUXT_PUBLIC_` hoặc `NEXT_PUBLIC_`. Khi build Nuxt/Next, chỉ cung cấp những giá trị public cần cho frontend. Với site tĩnh, chuyển thao tác cần private key về API. Với hosting serverless quản lý entrypoint, dùng kho secret runtime của nền tảng. [Nuxt Runtime Config](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) · [Next.js Environment Variables](https://nextjs.org/docs/app/guides/environment-variables)
 

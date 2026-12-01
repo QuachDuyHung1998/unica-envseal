@@ -22,7 +22,7 @@ function fixture(t, envName = '.env') {
   fs.writeFileSync(manifest, JSON.stringify({ secrets: ['DB_PASSWORD', 'JWT_PRIVATE_KEY'] }));
   fs.writeFileSync(file, "DB_PASSWORD='" + password + "'\nJWT_PRIVATE_KEY='" + pem + "'\nAPP_NAME=demo\n");
   function run(args, env = {}) {
-    const result = spawnSync(cli, args, { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+    const result = spawnSync(cli, args, { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir, ...env } });
     assert.ifError(result.error);
     return result;
   }
